@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MediCare — Nursing Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7fbfa;
+  --panel:#ffffff;
+  --accentA:#4ca1af;
+  --accentB:#67c8a0;
+  --muted:#6f8f8b;
+  --text:#053233;
+  --danger:#e24848;
+  --warning:#f1c40f;
+  --success:#2fb06b;
+  --card-radius:12px;
+  --shadow:0 10px 30px rgba(5,50,50,0.06);
+  --font:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:var(--font);color:var(--text);background:linear-gradient(180deg,var(--bg),#f9fffd);direction:ltr}
+a{color:inherit;text-decoration:none}
+.container{max-width:1200px;margin:20px auto;padding:12px}
+
+/* Login */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#ecfbfa,#f8fffd)}
+.login-card{width:920px;max-width:100%;display:flex;border-radius:14px;overflow:hidden;box-shadow:0 28px 80px rgba(5,50,50,0.06)}
+.left-panel{flex:1;padding:36px;background:linear-gradient(135deg,var(--accentA),var(--accentB));color:white;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.left-panel .brand-badge{width:72px;height:72px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px}
+.left-panel h2{margin:0;font-size:28px;line-height:1.05}
+.left-panel p{margin:0;color:rgba(255,255,255,0.95);font-size:15px;line-height:1.6}
+.right-panel{flex:1;background:var(--panel);padding:36px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.input{width:100%;padding:12px;border-radius:10px;border:1px solid #e9f6f3;font-size:15px;outline:none}
+.login-button{padding:12px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accentA),var(--accentB));color:white;font-weight:700;cursor:pointer}
+.small-ghost{background:transparent;border:none;color:var(--muted);font-size:13px;text-align:left}
+
+/* Topbar / Dashboard */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:12px;background:linear-gradient(90deg,var(--panel),rgba(255,255,255,0.94));box-shadow:var(--shadow);margin-bottom:14px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accentA),var(--accentB));display:flex;align-items:center;justify-content:center;color:white;font-weight:800}
+.brand .title{font-weight:700;font-size:16px;line-height:1}
+.brand .title .line1{display:block}
+.brand .title .line2{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* search + small controls */
+.search{display:flex;align-items:center;background:var(--panel);padding:8px;border-radius:10px;box-shadow:0 6px 18px rgba(10,30,30,0.03)}
+.search input{border:1px solid #edf7f5;padding:10px 12px;border-radius:8px;min-width:220px;outline:none;font-size:14px}
+.icon-small{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:1px solid #eef7f6;background:transparent;cursor:pointer}
+
+/* summary tiles */
+.summary{display:flex;gap:10px;align-items:center}
+.tile{background:var(--panel);padding:10px 14px;border-radius:10px;box-shadow:0 6px 18px rgba(10,30,30,0.03);min-width:110px;text-align:left}
+.tile .num{font-weight:800;font-size:18px}
+.tile .lbl{font-size:12px;color:var(--muted)}
+
+/* layout */
+.main{display:grid;grid-template-columns:1fr 340px;gap:16px}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{min-height:420px}
+.right{min-height:220px}
+
+/* filter bar above cards */
+.filter-bar{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0 12px}
+.filter-pill{padding:8px 12px;border-radius:999px;background:transparent;border:1px solid rgba(0,0,0,0.04);font-weight:500;color:var(--muted);cursor:pointer;min-width:86px;text-align:center}
+.filter-pill[aria-pressed="true"]{border-color:rgba(0,0,0,0.06);font-weight:700;color:var(--text);box-shadow:0 6px 18px rgba(10,30,30,0.03)}
+.filter-pill:hover{transform:translateY(-2px);opacity:0.98}
+
+/* cards grid */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease}
+.card:hover{transform:translateY(-6px)}
+.card .stripe{position:absolute;left:0;top:0;height:100%;width:8px;border-top-left-radius:12px;border-bottom-left-radius:12px}
+.meta{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.left-meta{display:flex;flex-direction:column;gap:6px}
+.patient{font-weight:700;font-size:15px}
+.room{font-size:13px;color:var(--muted)}
+.med{font-size:14px;color:#123}
+.dose{font-size:13px;color:#556}
+.countdown{font-weight:800;font-size:15px}
+.scheduled{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.action-btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+.give-badge{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--success);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.give-badge[aria-disabled="true"]{opacity:0.95;cursor:default}
+.snooze{background:#f5fbfa;border:1px solid #e9f6f4;color:var(--text)}
+.edit-btn{background:transparent;border:1px solid rgba(16,64,62,0.06);padding:6px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.edit-btn svg{opacity:0.9}
+
+/* top icons row (لم نحذفه من الـ CSS حتى لو ما نستخدمه) */
+.card-icons{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.card-icons .ico{width:28px;height:28px;border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(245,250,249,0.6));display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.03);font-size:13px;color:var(--muted)}
+
+/* feed */
+.panel{background:var(--panel);padding:12px;border-radius:12px;box-shadow:var(--shadow)}
+.feed .item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #f1f6f5;font-size:13px}
+.kv{font-size:13px;color:var(--muted)}
+.feed-toggle{background:transparent;border:1px solid #eef7f6;padding:8px;border-radius:8px;cursor:pointer}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(8,16,16,0.35);display:none;align-items:center;justify-content:center;z-index:200}
+.modal{width:520px;max-width:95%;background:var(--panel);border-radius:12px;padding:18px;box-shadow:0 30px 80px rgba(15,59,58,0.12)}
+.form-row{display:flex;gap:10px;margin-bottom:10px}
+.form-row input, .form-row select{flex:1;padding:10px;border-radius:8px;border:1px solid #e9f3f2}
+
+/* chart */
+.stats{margin-top:8px}
+canvas{border-radius:8px;background:linear-gradient(180deg,#fff,#fbfffe)}
+
+/* small */
+.empty{padding:22px;border-radius:12px;text-align:center;color:var(--muted);background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(240,250,249,0.6))}
+.hidden{display:none}
+
+/* responsive */
+@media (max-width:700px){
+  .login-card{flex-direction:column}
+  .left-panel{order:2;padding:20px;text-align:center}
+  .right-panel{order:1;padding:20px}
+  .brand .logo{display:none}
+  .summary{display:none}
+  .topbar{padding:10px}
+  .main{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .controls{gap:8px}
+  .search input{min-width:120px}
+}
+
+/* dark */
+body.dark{background:linear-gradient(180deg,#062b2a,#013533);color:#dff7f4}
+body.dark .panel, body.dark .card, body.dark .modal{background:#053432}
+body.dark .search input{background:#063634;color:#cfeeea;border:1px solid rgba(255,255,255,0.06)}
+body.dark .patient{color:#e6fbf8}
+body.dark .med{color:#dff6f4}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="login-page" aria-hidden="false">
+  <div class="login-card" role="main">
+    <div class="left-panel">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="brand-badge">MC</div>
+        <div>
+          <h2>MediCare</h2>
+          <p>Please sign in to continue</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel" aria-label="Login form">
+      <!-- هنا التعديل: النص العلوي فقط "Welcome to MediCare" بدون السطر الثاني -->
+      <div style="background:linear-gradient(90deg,#eaf9f8,#f7fff9);padding:20px;border-radius:10px;text-align:left">
+        <div style="font-weight:700;font-size:20px;margin-bottom:6px">Welcome to MediCare</div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <input id="loginUser" class="input" placeholder="Username" autocomplete="username" />
+      <input id="loginPass" class="input" placeholder="Password" type="password" autocomplete="current-password" />
+      <button id="doLogin" class="login-button">Sign in</button>
+      <div style="margin-top:8px" class="small-ghost">Need help? Contact your supervisor.</div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashView" class="hidden" aria-hidden="true">
+  <div class="container">
+    <div class="topbar" role="banner">
+      <div class="brand" aria-label="brand">
+        <div class="logo">MC</div>
+        <div class="title">
+          <span class="line1">MediCare</span>
+          <span class="line2">Nursing Station</span>
+        </div>
+      </div>
+
+      <div class="controls" role="navigation">
+        <div class="summary" aria-hidden="true">
+          <div class="tile"><div class="num" id="statDue">0</div><div class="lbl">Due Now</div></div>
+          <div class="tile"><div class="num" id="statSoon">0</div><div class="lbl">Due Soon</div></div>
+          <div class="tile"><div class="num" id="statDone">0</div><div class="lbl">Completed</div></div>
+          <div class="tile"><div class="num" id="statTotal">0</div><div class="lbl">Patients</div></div>
+        </div>
+
+        <div style="width:1px;height:36px;background:linear-gradient(180deg,#eef8f7,#f8fffd);margin:0 8px"></div>
+
+        <div class="search" aria-hidden="false">
+          <input id="searchInput" placeholder="Search patient, medication, room..." aria-label="Search">
+        </div>
+
+        <button id="themeBtn" class="icon-small" title="Toggle theme" aria-label="Toggle theme">
+          🌙
+        </button>
+
+        <div style="display:flex;flex-direction:column;align-items:flex-end">
+          <div id="clock" class="kv" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="left">
+        <!-- Filter bar -->
+        <div class="filter-bar" role="tablist" aria-label="Filters">
+          <button class="filter-pill" id="fAll" role="tab" aria-pressed="true">All</button>
+          <button class="filter-pill" id="fDue" role="tab" aria-pressed="false">Due</button>
+          <button class="filter-pill" id="fSoon" role="tab" aria-pressed="false">Due Soon</button>
+          <button class="filter-pill" id="fDone" role="tab" aria-pressed="false">Completed</button>
+        </div>
+
+        <div id="cards" class="grid" aria-live="polite"></div>
+        <div id="noData" class="empty">No reminders. Click + Add to create one.</div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;align-items:center">
+          <!-- Download icon -->
+          <button id="exportBtn" class="icon-small" title="Download logs" aria-label="Download logs">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21H3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <!-- Clear icon -->
+          <button id="clearBtn" class="icon-small" title="Clear all" aria-label="Clear all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 6v14a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 11v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9 3h6l1 3H8l1-3z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <aside class="right">
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center">
+          <h4 style="margin:0">Activity</h4>
+          <button id="toggleFeed" class="feed-toggle" aria-pressed="false">Open</button>
+        </div>
+
+        <div id="feedPanel" class="panel hidden" style="margin-top:10px;max-height:260px;overflow:auto">
+          <div id="activity" class="feed"></div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="panel">
+          <h4 style="margin:0 0 8px">Quick Actions & Stats</h4>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button id="openAdd" class="login-button" style="padding:10px">+ Add Medication</button>
+            <div class="stats"><canvas id="chart" width="300" height="140"></canvas></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add/Edit -->
+<div id="modal" class="modal-back" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">Add / Edit Medication</h3>
+    <div style="margin:8px 0 12px;color:var(--muted)">Complete the form and save.</div>
+    <div class="form-row">
+      <input id="fieldPatient" placeholder="Enter patient name (e.g. John Doe)" />
+      <input id="fieldRoom" placeholder="Enter room (e.g. 302A)" />
+    </div>
+    <div class="form-row">
+      <input id="fieldMed" placeholder="Enter medication (e.g. Paracetamol)" />
+      <input id="fieldDose" placeholder="Enter dosage (e.g. 500 mg)" />
+    </div>
+    <div class="form-row">
+      <input id="fieldTime" type="datetime-local" />
+      <select id="fieldPriority"><option value="normal">Priority: Normal</option><option value="high">High</option><option value="low">Low</option></select>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+      <button id="cancelBtn" class="icon-small">Cancel</button>
+      <button id="saveBtn" class="login-button">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* session-only storage: fresh session per user */
+const SESSION_KEY = 'medicare_session_final';
+try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+let items = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '[]');
+function persist(){ sessionStorage.setItem(SESSION_KEY, JSON.stringify(items)); }
+
+/* Elements */
+const loginView = document.getElementById('loginView');
+const dashView = document.getElementById('dashView');
+const doLogin = document.getElementById('doLogin');
+const searchInput = document.getElementById('searchInput');
+const cards = document.getElementById('cards');
+const activity = document.getElementById('activity');
+const statDue = document.getElementById('statDue');
+const statSoon = document.getElementById('statSoon');
+const statDone = document.getElementById('statDone');
+const statTotal = document.getElementById('statTotal');
+const noData = document.getElementById('noData');
+const openAdd = document.getElementById('openAdd');
+const modal = document.getElementById('modal');
+const cancelBtn = document.getElementById('cancelBtn');
+const saveBtn = document.getElementById('saveBtn');
+const exportBtn = document.getElementById('exportBtn');
+const clearBtn = document.getElementById('clearBtn');
+const themeBtn = document.getElementById('themeBtn');
+const clockEl = document.getElementById('clock');
+const chartCtx = document.getElementById('chart').getContext('2d');
+const toggleFeed = document.getElementById('toggleFeed');
+const feedPanel = document.getElementById('feedPanel');
+
+const fAll = document.getElementById('fAll');
+const fDue = document.getElementById('fDue');
+const fSoon = document.getElementById('fSoon');
+const fDone = document.getElementById('fDone');
+
+let editId = null;
+let filterMode = 'all';
+let dark = false;
+
+/* Clock */
+function updateClock(){ clockEl.textContent = new Date().toLocaleString(); }
+setInterval(updateClock,1000); updateClock();
+
+/* Login */
+doLogin.addEventListener('click', ()=>{
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(!u || !p){ alert('Please enter username and password'); return; }
+  loginView.style.display = 'none';
+  dashView.classList.remove('hidden');
+  render();
+});
+
+/* Modal */
+openAdd.addEventListener('click', ()=> openModal());
+function openModal(item){
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden','false');
+  if(item){
+    editId = item.id;
+    document.getElementById('fieldPatient').value = item.patient || '';
+    document.getElementById('fieldRoom').value = item.room || '';
+    document.getElementById('fieldMed').value = item.medication || '';
+    document.getElementById('fieldDose').value = item.dosage || '';
+    document.getElementById('fieldTime').value = new Date(item.time).toISOString().slice(0,16);
+    document.getElementById('fieldPriority').value = item.priority || 'normal';
+  } else {
+    editId = null;
+    document.getElementById('fieldPatient').value = '';
+    document.getElementById('fieldRoom').value = '';
+    document.getElementById('fieldMed').value = '';
+    document.getElementById('fieldDose').value = '';
+    document.getElementById('fieldTime').value = '';
+    document.getElementById('fieldPriority').value = 'normal';
+  }
+  document.getElementById('fieldPatient').focus();
+}
+cancelBtn.addEventListener('click', ()=> closeModal());
+function closeModal(){ modal.style.display = 'none'; modal.setAttribute('aria-hidden','true'); editId = null; }
+
+/* Save */
+saveBtn.addEventListener('click', ()=>{
+  const patient = document.getElementById('fieldPatient').value.trim() || '—';
+  const room = document.getElementById('fieldRoom').value.trim() || '—';
+  const med = document.getElementById('fieldMed').value.trim() || '—';
+  const dose = document.getElementById('fieldDose').value.trim() || '—';
+  const timeVal = document.getElementById('fieldTime').value;
+  const priority = document.getElementById('fieldPriority').value || 'normal';
+  if(!timeVal){ alert('Please select date & time'); return; }
+  const timeISO = new Date(timeVal).toISOString();
+  if(editId){
+    const it = items.find(x=>x.id===editId);
+    if(it){
+      it.patient = patient;
+      it.room = room;
+      it.medication = med;
+      it.dosage = dose;
+      it.time = timeISO;
+      it.priority = priority;
+      it.updated = new Date().toISOString();
+      addActivity('Schedule updated for ' + patient);
+    }
+  } else {
+    const newItem = { id: genId(), patient, room, medication: med, dosage: dose, time: timeISO, priority, status: 'upcoming', created: new Date().toISOString() };
+    items.push(newItem);
+    addActivity('Added ' + patient + ' - ' + med);
+  }
+  persist();
+  closeModal();
+  render();
+});
+function genId(){ return 'i'+Math.random().toString(36).slice(2,9); }
+
+/* Filters UI */
+function setFilterMode(mode){
+  filterMode = mode;
+  [fAll,fDue,fSoon,fDone].forEach(b => b.setAttribute('aria-pressed','false'));
+  if(mode==='all') fAll.setAttribute('aria-pressed','true');
+  if(mode==='due') fDue.setAttribute('aria-pressed','true');
+  if(mode==='soon') fSoon.setAttribute('aria-pressed','true');
+  if(mode==='done') fDone.setAttribute('aria-pressed','true');
+  render();
+}
+fAll.addEventListener('click', ()=> setFilterMode('all'));
+fDue.addEventListener('click', ()=> setFilterMode('due'));
+fSoon.addEventListener('click', ()=> setFilterMode('soon'));
+fDone.addEventListener('click', ()=> setFilterMode('done'));
+
+/* Search */
+searchInput.addEventListener('input', ()=> render());
+
+/* Activity */
+function addActivity(text){
+  items.__feed = items.__feed || [];
+  items.__feed.unshift({t: new Date().toLocaleString(), txt: text});
+  if(items.__feed.length>40) items.__feed.pop();
+  persist();
+}
+function renderActivity(){
+  activity.innerHTML = '';
+  const f = (items.__feed || []).slice(0,8);
+  if(!f.length){
+    activity.innerHTML = '<div class="kv">No activity</div>';
+    return;
+  }
+  f.forEach(it=>{
+    const r = document.createElement('div'); r.className='item';
+    r.innerHTML = `<div>${escapeHtml(it.txt)}</div><div class="kv">${escapeHtml(it.t)}</div>`;
+    activity.appendChild(r);
+  });
+}
+
+/* Render cards */
+function render(){
+  const now = new Date();
+  const sorted = items.slice().sort((a,b)=>{
+    const da = new Date(a.time), db = new Date(b.time);
+    const sa = a.status === 'completed' ? 2 : (da - now <= 0 ? -1 : (da - now <= 3600000 ? 0 : 1));
+    const sb = b.status === 'completed' ? 2 : (db - now <= 0 ? -1 : (db - now <= 3600000 ? 0 : 1));
+    if(sa !== sb) return sa - sb;
+    return da - db;
+  });
+
+  cards.innerHTML = '';
+  let any = false;
+  let due=0, soon=0, done=0;
+  const q = (searchInput.value || '').toLowerCase();
+
+  sorted.forEach(it=>{
+    const hay = `${it.patient} ${it.medication} ${it.room}`.toLowerCase();
+    if(q && !hay.includes(q)) return;
+
+    const ms = new Date(it.time) - now;
+    if(it.status === 'completed') it._state = 'completed';
+    else if(ms <= 0) it._state = 'due';
+    else if(ms <= 3600000) it._state = 'soon';
+    else it._state = 'upcoming';
+
+    if(filterMode === 'due' && it._state !== 'due') return;
+    if(filterMode === 'soon' && it._state !== 'soon') return;
+    if(filterMode === 'done' && it._state !== 'completed') return;
+
+    any = true;
+    if(it._state === 'due') due++;
+    if(it._state === 'soon') soon++;
+    if(it._state === 'completed') done++;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.border = '1px solid rgba(0,0,0,0.03)';
+
+    /* تمت إزالة صف الأيقونات فوق الاسم لإراحة شكل البطاقة */
+
+    const stripe = document.createElement('div'); stripe.className = 'stripe';
+    let stripeColor = getComputedStyle(document.documentElement).getPropertyValue('--accentA');
+    if(it._state === 'due') stripeColor = getComputedStyle(document.documentElement).getPropertyValue('--danger') || '#e24848';
+    else if(it._state === 'soon') stripeColor = getComputedStyle(document.documentElement).getPropertyValue('--warning') || '#f1c40f';
+    else if(it._state === 'completed') stripeColor = getComputedStyle(document.documentElement).getPropertyValue('--success') || '#2fb06b';
+    stripe.style.background = stripeColor;
+    card.appendChild(stripe);
+
+    if(it._state === 'completed'){
+      card.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--success');
+      card.style.boxShadow = '0 10px 30px rgba(47,176,107,0.06)';
+    } else {
+      if(it._state === 'due'){
+        card.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--danger');
+      }
+    }
+
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const statusLabel = (it._state==='due' ? `<span class="kv" style="font-weight:700;color:var(--danger)">Now</span>`
+                      : it._state==='soon' ? `<span class="kv" style="font-weight:700;color:var(--warning)">Due Soon</span>`
+                      : it._state==='completed' ? ``
+                      : `<span class="kv" style="font-weight:700;color:var(--accentA)">Upcoming</span>`);
+    meta.innerHTML = `<div class="left-meta"><div class="patient">${escapeHtml(it.patient)} <span class="room">(${escapeHtml(it.room)})</span></div><div class="med">${escapeHtml(it.medication)} • <span class="dose">${escapeHtml(it.dosage)}</span></div></div>
+                      <div>${statusLabel}</div>`;
+    card.appendChild(meta);
+
+    const cd = document.createElement('div'); cd.className = 'countdown';
+    cd.innerHTML = `<div class="countdownVal" data-id="${it.id}">${formatRemaining(new Date(it.time) - now)}</div><div class="scheduled kv">Scheduled: ${formatLocal(it.time)}</div>`;
+    card.appendChild(cd);
+
+    const acts = document.createElement('div'); acts.className = 'actions';
+
+    const give = document.createElement('button');
+    give.className='give-badge';
+    if(it.status === 'completed' || it._state === 'completed'){
+      give.textContent = 'Given';
+      give.setAttribute('aria-disabled','true');
+      give.disabled = true;
+    } else {
+      give.textContent = 'Mark as given';
+      give.onclick = ()=>{ markGiven(it.id); };
+    }
+    acts.appendChild(give);
+
+    const snooze = document.createElement('button'); snooze.className='action-btn snooze'; snooze.textContent='Snooze 10m';
+    snooze.onclick = ()=>{ snoozeItem(it.id,10); };
+    if(it.status === 'completed' || it._state === 'completed') snooze.style.display='none';
+    acts.appendChild(snooze);
+
+    const edit = document.createElement('button'); edit.className='edit-btn'; edit.title = 'Edit';
+    edit.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="rgba(6,48,46,0.9)"/></svg>';
+    edit.onclick = ()=> openEdit(it.id);
+    acts.appendChild(edit);
+
+    card.appendChild(acts);
+    cards.appendChild(card);
+  });
+
+  statDue.textContent = due;
+  statSoon.textContent = soon;
+  statDone.textContent = done;
+  statTotal.textContent = items.length;
+
+  noData.style.display = any ? 'none' : 'block';
+  renderActivity();
+  drawChart();
+  persist();
+}
+
+/* Frequent render to update due state and colors immediately */
+setInterval(()=>{ render(); },1000);
+
+/* Actions */
+function markGiven(id){
+  const it = items.find(x=>x.id===id);
+  if(!it) return;
+  it.status = 'completed';
+  it.completed = new Date().toISOString();
+  addActivity(it.patient + ' — marked as given');
+  persist();
+  render();
+}
+
+function snoozeItem(id,mins){
+  const it = items.find(x=>x.id===id);
+  if(!it) return;
+  it.time = new Date(new Date(it.time).getTime() + mins*60000).toISOString();
+  addActivity(it.patient + ' — snoozed ' + mins + 'm');
+  persist(); render();
+}
+
+function openEdit(id){
+  const it = items.find(x=>x.id===id);
+  if(it) openModal(it);
+}
+
+/* Utilities */
+function formatLocal(dt){ try{ return new Date(dt).toLocaleString(); }catch(e){ return dt } }
+function formatRemaining(ms){
+  if(ms <= 0) return 'Now';
+  const s = Math.floor(ms/1000);
+  const days = Math.floor(s/86400);
+  const hours = Math.floor((s%86400)/3600);
+  const mins = Math.floor((s%3600)/60);
+  const secs = s%60;
+  const parts = [];
+  if(days) parts.push(days + 'd');
+  if(hours) parts.push(hours + 'h');
+  parts.push(String(mins).padStart(2,'0') + 'm');
+  parts.push(String(secs).padStart(2,'0') + 's');
+  return parts.join(' ');
+}
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* Export logs */
+exportBtn.addEventListener('click', ()=>{
+  const stats = computeStats();
+  let txt = `MediCare Statistics\nGenerated: ${new Date().toLocaleString()}\n\nTotals:\nPatients: ${stats.total}\nDue Now: ${stats.due}\nDue Soon: ${stats.soon}\nCompleted: ${stats.done}\n\nDetails:\n`;
+  items.forEach(it=>{
+    txt += `\n${it.patient} | ${it.room} | ${it.medication} | ${it.dosage} | ${formatLocal(it.time)} | ${it.status||'upcoming'}`;
+  });
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `medicare_stats_${new Date().toISOString().slice(0,19)}.txt`; a.click(); URL.revokeObjectURL(url);
+});
+
+/* Clear */
+clearBtn.addEventListener('click', ()=>{
+  if(!confirm('Clear all reminders?')) return;
+  items = []; persist(); render();
+});
+
+/* Stats & chart */
+function computeStats(){
+  const now = new Date();
+  let due=0, soon=0, done=0;
+  items.forEach(it=>{
+    if(it.status === 'completed'){ done++; return; }
+    const ms = new Date(it.time) - now;
+    if(ms <= 0) due++;
+    else if(ms <= 3600000) soon++;
+  });
+  return { total: items.length, due, soon, done };
+}
+function drawChart(){
+  const s = computeStats();
+  const ctx = chartCtx;
+  const w = ctx.canvas.width; const h = ctx.canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const values = [s.due, s.soon, s.done];
+  const colors = [getComputedStyle(document.documentElement).getPropertyValue('--danger')||'#e24848', getComputedStyle(document.documentElement).getPropertyValue('--warning')||'#f1c40f', getComputedStyle(document.documentElement).getPropertyValue('--success')||'#2fb06b'];
+  const padding = 18;
+  const barW = (w - padding*2) / values.length * 0.5;
+  const max = Math.max(1, values.reduce((a,b)=>Math.max(a,b),0));
+  values.forEach((v,i)=>{
+    const barH = (h - 60) * (v / max);
+    const x = padding + i * ((w - padding*2) / values.length) + ((w - padding*2) / values.length - barW)/2;
+    const y = h - padding - barH;
+    ctx.fillStyle = colors[i];
+    roundRect(ctx, x, y, barW, barH, 6, true);
+    ctx.fillStyle = '#556';
+    ctx.font = '12px Poppins, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(['Due','Soon','Done'][i], x + barW/2, h - padding + 14);
+    ctx.fillText(String(v), x + barW/2, y - 8);
+  });
+}
+function roundRect(ctx,x,y,w,h,r,fill){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); if(fill) ctx.fill(); }
+
+/* Theme toggle */
+themeBtn.addEventListener('click', ()=>{
+  dark = !dark;
+  document.body.classList.toggle('dark', dark);
+  themeBtn.textContent = dark ? '☀️' : '🌙';
+});
+
+/* Activity panel toggle */
+toggleFeed.addEventListener('click', ()=>{
+  const isHidden = feedPanel.classList.toggle('hidden');
+  toggleFeed.textContent = isHidden ? 'Open' : 'Close';
+});
+
+/* Keyboard & modal close */
+window.addEventListener('keydown',(e)=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase() === 'n'){ e.preventDefault(); openModal(); }
+  if(e.key === 'Escape'){ closeModal(); }
+});
+document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target === document.getElementById('modal')) closeModal(); });
+
+/* initial state */
+render();
+</script>
+</body>
+</html>
+
